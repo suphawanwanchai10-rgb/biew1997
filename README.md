@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# 🏬 Campus Shop 2026 (campus-ecommerce)
+วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103)  
+วิทยาลัยอาชีวศึกษาอุดรธานี
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## 👨‍💻 ข้อมูลผู้พัฒนา (Developer Identity)
+- **รหัสนักศึกษา:** 69409010904
+- **ชื่อ-สกุล:** นางสาวศุภาวรรณ บุดดีคำ
+- **ระดับการศึกษา:** ทล.บ. เทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาอุดรธานี
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
+- **Vite** (Build Tool)
+- **React 19**
+- **TypeScript**
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🚀 วิธีการติดตั้งและรันโปรเจกต์
+```bash
+# ติดตั้ง dependencies
+npm install
 
-## Expanding the Oxlint configuration
+# รัน Development Server
+npm run dev
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Build สำหรับ Production
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## 📸 หลักฐานการปฏิบัติการ (Week 2 Evidence)
+1. **Developer Identity Card บน localhost:** `week2-evidence/01-localhost-dev.png`
+2. **Terminal npm run build สำเร็จ:** `week2-evidence/02-npm-run-build.png`
