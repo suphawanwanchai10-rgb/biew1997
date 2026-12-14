@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react';
-import type { Product } from '../types/product';
+import type { Category, Product } from '../types/product';
 import { QuantityCounter } from './QuantityCounter';
 import './ProductCard.css';
 
@@ -8,21 +8,32 @@ interface ProductCardProps {
   onAddToCart?: (product: Product, quantity: number) => void;
 }
 
+function resolveCategoryName(category?: Category | string): string | null {
+  if (typeof category === 'object' && category !== null && category.name) {
+    return category.name;
+  }
+  if (typeof category === 'string' && category.trim() !== '') {
+    return category;
+  }
+  return null;
+}
+
 export const ProductCard: FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const [quantity, setQuantity] = useState(1);
   const fallbackImg = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500';
+  const primaryImage =
+    (Array.isArray(product.images) && product.images[0]) || product.image || fallbackImg;
   const maxStock = product.stock && product.stock > 0 ? product.stock : 99;
-  const categoryName = typeof product.category === 'object' && product.category !== null
-    ? product.category.name
-    : typeof product.category === 'string' && product.category.trim() !== ''
-      ? product.category
-      : 'ทั่วไป';
+  const categoryName =
+    resolveCategoryName(product.categoryId) ||
+    resolveCategoryName(product.category) ||
+    'ทั่วไป';
 
   return (
     <article className="product-card" id={`product-${product._id}`}>
       <div className="product-card-image-wrap">
         <img
-          src={product.image || fallbackImg}
+          src={primaryImage}
           alt={product.name}
           className="product-card-image"
           loading="lazy"

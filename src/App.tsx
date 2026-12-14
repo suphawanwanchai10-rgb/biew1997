@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { Product } from './types/product';
+import { useCallback, useEffect, useState } from 'react';
+import type { Category, Product } from './types/product';
+import { productService } from './services/api';
 import { ProductCard } from './components/ProductCard';
 
 export default function App() {
@@ -9,8 +10,56 @@ export default function App() {
     level: 'ทล.บ. เทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาอุดรธานี'
   });
 
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [cartCount, setCartCount] = useState(0);
   const [totalSpent, setTotalSpent] = useState(0);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [prods, cats] = await Promise.all([
+        productService.getProducts(),
+        productService.getCategories()
+      ]);
+      setProducts(prods);
+      setCategories(cats);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสินค้าได้';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      productService.getProducts(),
+      productService.getCategories()
+    ])
+      .then(([prods, cats]) => {
+        if (!active) return;
+        setProducts(prods);
+        setCategories(cats);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        const message = err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสินค้าได้';
+        setError(message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAddToCart = (product: Product, quantity: number) => {
     setCartCount((prev) => prev + quantity);
@@ -22,38 +71,8 @@ export default function App() {
     setTotalSpent(0);
   };
 
-  const [mockProducts] = useState<Product[]>([
-    {
-      _id: '1',
-      name: 'เสื้อช็อปปฏิบัติการ UDVC',
-      price: 350,
-      description: 'เนื้อผ้าคอตตอนคุณภาพดี ระบายความร้อน เหมาะสำหรับงานช่างและคอมพิวเตอร์',
-      category: { _id: 'cat-1', name: 'เครื่องแต่งกาย' },
-      image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=500',
-      stock: 25
-    },
-    {
-      _id: '2',
-      name: 'สมุดบันทึกแล็บไอที 2026',
-      price: 60,
-      description: 'กระดาษถนอมสายตา 100 แผ่น พร้อมตารางสรุปไวยากรณ์ TypeScript',
-      category: { _id: 'cat-2', name: 'อุปกรณ์การเรียน' },
-      image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500',
-      stock: 50
-    },
-    {
-      _id: '3',
-      name: 'หูฟังไร้สาย Campus Studio',
-      price: 890,
-      description: 'เสียงคมชัด ตัดเสียงรบกวน เหมาะสำหรับเรียนออนไลน์และเขียนโค้ด',
-      category: { _id: 'cat-3', name: 'อุปกรณ์ไอที' },
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500',
-      stock: 15
-    }
-  ]);
-
   return (
-    <div style={{ maxWidth: '960px', margin: '40px auto', padding: '24px' }}>
+    <div style={{ maxWidth: '1040px', margin: '32px auto', padding: '24px' }}>
       <header
         style={{
           display: 'flex',
@@ -69,11 +88,19 @@ export default function App() {
         <div>
           <h1 style={{ color: '#312e81', margin: 0 }}>🏬 Campus Shop 2026</h1>
           <p style={{ color: '#64748b', marginTop: '6px', marginBottom: '4px' }}>
-            วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103)
+            วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103) — เชื่อมต่อ API จริงจาก api.kruoh.dev
           </p>
           <div style={{ fontSize: '0.9rem', color: '#334155' }}>
             <strong>ผู้พัฒนา:</strong> {student.name} ({student.id}) — {student.level}
           </div>
+          {!loading && !error && (
+            <div style={{ fontSize: '0.88rem', color: '#475569', marginTop: '6px' }}>
+              พบสินค้าทั้งสิ้น <strong>{products.length}</strong> รายการ
+              {categories.length > 0 && (
+                <span> จากหมวดหมู่: {categories.map((c) => c.name).join(', ')}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <div
@@ -114,20 +141,59 @@ export default function App() {
       </header>
 
       <main>
-        <h2 style={{ color: '#1e1b4b', fontSize: '1.25rem', marginBottom: '16px' }}>
-          📦 สินค้าพร้อมโต้ตอบจำนวน & คำนวณยอดตะกร้า (สัปดาห์ที่ 5)
-        </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '20px'
-          }}
-        >
-          {mockProducts.map((p) => (
-            <ProductCard key={p._id} product={p} onAddToCart={handleAddToCart} />
-          ))}
-        </div>
+        {loading && (
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>⏳</div>
+            <p style={{ fontSize: '1.1rem', fontWeight: 600 }}>
+              กำลังเชื่อมต่อ api.kruoh.dev และดึงข้อมูลสินค้า...
+            </p>
+          </div>
+        )}
+
+        {error && (
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              padding: '16px 20px',
+              borderRadius: '10px',
+              color: '#dc2626',
+              marginBottom: '24px'
+            }}
+          >
+            <strong>เกิดข้อผิดพลาด:</strong> {error}
+            <button
+              type="button"
+              onClick={loadData}
+              style={{
+                marginLeft: '16px',
+                padding: '6px 14px',
+                background: '#dc2626',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontWeight: 600
+              }}
+            >
+              ลองใหม่อีกครั้ง
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+              gap: '20px'
+            }}
+          >
+            {products.map((p) => (
+              <ProductCard key={p._id} product={p} onAddToCart={handleAddToCart} />
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
