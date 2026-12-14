@@ -5,6 +5,17 @@ import { ProductCard } from './components/ProductCard';
 import { Navbar } from './components/Navbar';
 import { LoginPage } from './pages/LoginPage';
 
+async function fetchCatalog(): Promise<[Product[], Category[]]> {
+  return Promise.all([
+    productService.getProducts(),
+    productService.getCategories()
+  ]);
+}
+
+function getErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสินค้าได้';
+}
+
 export default function App() {
   const [userEmail, setUserEmail] = useState<string | null>(() => {
     return localStorage.getItem('user_email');
@@ -23,15 +34,11 @@ export default function App() {
     setLoading(true);
     setError(null);
     try {
-      const [prods, cats] = await Promise.all([
-        productService.getProducts(),
-        productService.getCategories()
-      ]);
+      const [prods, cats] = await fetchCatalog();
       setProducts(prods);
       setCategories(cats);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสินค้าได้';
-      setError(message);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -39,10 +46,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      productService.getProducts(),
-      productService.getCategories()
-    ])
+    fetchCatalog()
       .then(([prods, cats]) => {
         if (!active) return;
         setProducts(prods);
@@ -51,8 +55,7 @@ export default function App() {
       })
       .catch((err: unknown) => {
         if (!active) return;
-        const message = err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสินค้าได้';
-        setError(message);
+        setError(getErrorMessage(err));
       })
       .finally(() => {
         if (active) setLoading(false);

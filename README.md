@@ -1,35 +1,74 @@
-# 🏬 Campus Shop 2026 (campus-ecommerce)
-วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103)  
-วิทยาลัยอาชีวศึกษาอุดรธานี
+# 🏬 Campus E-Commerce Platform 2026
+**วิชา 24-40901-2103 การพัฒนาเว็บแอพพลิเคชันขั้นสูง**  
+**วิทยาลัยอาชีวศึกษาอุดรธานี (UDVC)**
 
-## 👨‍💻 ข้อมูลผู้พัฒนา (Developer Identity)
-- **รหัสนักศึกษา:** 69409010904
+---
+
+### 👨‍💻 ข้อมูลผู้พัฒนา
 - **ชื่อ-สกุล:** นางสาวศุภาวรรณ บุดดีคำ
-- **ระดับการศึกษา:** ทล.บ. เทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาอุดรธานี
+- **รหัสนักศึกษา:** 69409010904
+- **ระดับชั้น:** ทล.บ. เทคโนโลยีสารสนเทศ
 
 ---
 
-## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
-- **Vite** (Build Tool)
-- **React 19**
-- **TypeScript**
+### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 8)
+1. ✅ **Modern Web Setup:** Vite 8 + React 19 + TypeScript (`strict: true`)
+2. ✅ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`)
+3. ✅ **Multi-Tenant API Integration:** เชื่อมต่อ REST API ดึงสินค้าจริง 21 รายการและหมวดหมู่ 5 รายการจาก `https://api.kruoh.dev`
+4. ✅ **Component-Based UI:** การ์ดสินค้าแยกชิ้นส่วน (`ProductCard`) พร้อมระบบ Image Fallback อัตโนมัติและ Design Tokens
+5. ✅ **Interactive State:** ปุ่มนับจำนวนสินค้า `QuantityCounter` และคำนวณยอดตะกร้าสินค้าแบบเรียลไทม์
+6. ✅ **Strong Types & Generics:** Generic Interface `ApiResponse<T>` และ Type-Safe Services ไม่มี `any`
+7. ✅ **JWT Authentication:** ระบบเข้าสู่ระบบ (`LoginPage`), `Navbar` แสดงสถานะผู้ใช้ และเก็บ JWT Token ใน `localStorage`
 
 ---
 
-## 🚀 วิธีการติดตั้งและรันโปรเจกต์
+### 🌐 ลิงก์ระบบใช้งานจริง (Live Demo)
+- **Live Website:** https://campus-ecommerce.suphawanwanchai10-494.workers.dev
+- **GitHub Repository:** https://github.com/suphawanwanchai10-rgb/biew1997
+- **API Source:** https://api.kruoh.dev
+
+---
+
+### 📁 โครงสร้างโปรเจกต์
+```text
+campus-ecommerce/
+├── .env.example              # ตัวอย่างการตั้งค่า Environment Variables
+├── index.html                # หน้าเว็บหลัก SPA
+├── package.json              # Scripts (dev, build, check, lint)
+├── wrangler.toml             # คอนฟิก Cloudflare Workers & SPA Assets
+└── src/
+    ├── types/
+    │   └── product.ts        # Category, Product, ApiResponse<T>
+    ├── services/
+    │   └── api.ts            # Type-Safe API Client เชื่อมต่อ api.kruoh.dev
+    ├── components/
+    │   ├── Navbar.tsx        # แถบนำทางและสถานะการเข้าสู่ระบบ
+    │   ├── ProductCard.tsx   # การ์ดแสดงสินค้าพร้อม Image Fallback
+    │   ├── ProductCard.css   # สไตล์และ CSS Variables
+    │   └── QuantityCounter.tsx # ตัวนับจำนวนสินค้า (+ / -)
+    ├── pages/
+    │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token
+    ├── App.tsx               # คอมโพเนนต์หลักจัดการ Session และ Catalog
+    ├── index.css             # Design Tokens ส่วนกลาง
+    └── main.tsx              # จุดเมานต์ React 19
+```
+
+---
+
+### 🛠️ คำสั่งตรวจสอบและรันโปรเจกต์
 ```bash
-# ติดตั้ง dependencies
+# ติดตั้งแพ็กเกจ
 npm install
 
 # รัน Development Server
 npm run dev
 
-# Build สำหรับ Production
+# ตรวจสอบ Linting และ TypeScript (0 Errors)
+npm run lint
+npm run check
+npx tsc --noEmit
+
+# Build Production และ Deploy ขึ้น Cloudflare
 npm run build
+npx wrangler deploy
 ```
-
----
-
-## 📸 หลักฐานการปฏิบัติการ (Week 2 Evidence)
-1. **Developer Identity Card บน localhost:** `week2-evidence/01-localhost-dev.png`
-2. **Terminal npm run build สำเร็จ:** `week2-evidence/02-npm-run-build.png`
