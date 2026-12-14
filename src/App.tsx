@@ -9,6 +9,19 @@ export default function App() {
     level: 'ทล.บ. เทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาอุดรธานี'
   });
 
+  const [cartCount, setCartCount] = useState(0);
+  const [totalSpent, setTotalSpent] = useState(0);
+
+  const handleAddToCart = (product: Product, quantity: number) => {
+    setCartCount((prev) => prev + quantity);
+    setTotalSpent((prev) => prev + product.price * quantity);
+  };
+
+  const handleResetCart = () => {
+    setCartCount(0);
+    setTotalSpent(0);
+  };
+
   const [mockProducts] = useState<Product[]>([
     {
       _id: '1',
@@ -41,19 +54,68 @@ export default function App() {
 
   return (
     <div style={{ maxWidth: '960px', margin: '40px auto', padding: '24px' }}>
-      <header style={{ borderBottom: '2px solid #4338ca', paddingBottom: '16px', marginBottom: '24px' }}>
-        <h1 style={{ color: '#312e81', margin: 0 }}>🏬 Campus Shop 2026</h1>
-        <p style={{ color: '#64748b', marginTop: '6px', marginBottom: '4px' }}>
-          วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103)
-        </p>
-        <div style={{ fontSize: '0.9rem', color: '#334155' }}>
-          <strong>ผู้พัฒนา:</strong> {student.name} ({student.id}) — {student.level}
+      <header
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '16px',
+          borderBottom: '2px solid #4338ca',
+          paddingBottom: '16px',
+          marginBottom: '24px'
+        }}
+      >
+        <div>
+          <h1 style={{ color: '#312e81', margin: 0 }}>🏬 Campus Shop 2026</h1>
+          <p style={{ color: '#64748b', marginTop: '6px', marginBottom: '4px' }}>
+            วิชาการพัฒนาเว็บแอพพลิเคชันขั้นสูง (24-40901-2103)
+          </p>
+          <div style={{ fontSize: '0.9rem', color: '#334155' }}>
+            <strong>ผู้พัฒนา:</strong> {student.name} ({student.id}) — {student.level}
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            background: '#eef2ff',
+            padding: '10px 16px',
+            borderRadius: '10px',
+            border: '1px solid #c7d2fe',
+            color: '#1e1b4b'
+          }}
+        >
+          <span>
+            🛒 ตะกร้า: <strong>{cartCount}</strong> ชิ้น | รวม:{' '}
+            <strong>฿{totalSpent.toLocaleString('th-TH')}</strong>
+          </span>
+          {cartCount > 0 && (
+            <button
+              type="button"
+              onClick={handleResetCart}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #c7d2fe',
+                borderRadius: '6px',
+                padding: '4px 10px',
+                fontSize: '0.8rem',
+                color: '#4338ca',
+                cursor: 'pointer',
+                fontWeight: 600
+              }}
+            >
+              ล้างตะกร้า
+            </button>
+          )}
         </div>
       </header>
 
-      <section>
+      <main>
         <h2 style={{ color: '#1e1b4b', fontSize: '1.25rem', marginBottom: '16px' }}>
-          📦 รายการสินค้าแนะนำประจำสัปดาห์ที่ 4
+          📦 สินค้าพร้อมโต้ตอบจำนวน & คำนวณยอดตะกร้า (สัปดาห์ที่ 5)
         </h2>
         <div
           style={{
@@ -63,14 +125,10 @@ export default function App() {
           }}
         >
           {mockProducts.map((p) => (
-            <ProductCard
-              key={p._id}
-              product={p}
-              onAddToCart={(prod) => alert(`เพิ่ม "${prod.name}" ลงตะกร้าแล้ว!`)}
-            />
+            <ProductCard key={p._id} product={p} onAddToCart={handleAddToCart} />
           ))}
         </div>
-      </section>
+      </main>
     </div>
   );
 }
