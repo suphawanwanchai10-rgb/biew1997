@@ -12,8 +12,12 @@ async function fetchWithAuth<T>(endpoint: string, options: RequestInit = {}): Pr
   const headers = new Headers(options.headers || {});
 
   headers.set('Accept', 'application/json');
-  if (API_TOKEN) {
-    headers.set('Authorization', `Bearer ${API_TOKEN}`);
+  const activeToken =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('user_token') || API_TOKEN
+      : API_TOKEN;
+  if (activeToken) {
+    headers.set('Authorization', `Bearer ${activeToken}`);
   }
 
   const res = await fetch(url, { ...options, headers });
