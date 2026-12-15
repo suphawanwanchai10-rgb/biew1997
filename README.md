@@ -11,7 +11,7 @@
 
 ---
 
-### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 8)
+### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 10)
 1. ✅ **Modern Web Setup:** Vite 8 + React 19 + TypeScript (`strict: true`)
 2. ✅ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`)
 3. ✅ **Multi-Tenant API Integration:** เชื่อมต่อ REST API ดึงสินค้าจริง 21 รายการและหมวดหมู่ 5 รายการจาก `https://api.kruoh.dev`
@@ -19,6 +19,7 @@
 5. ✅ **Interactive State:** ปุ่มนับจำนวนสินค้า `QuantityCounter` และคำนวณยอดตะกร้าสินค้าแบบเรียลไทม์
 6. ✅ **Strong Types & Generics:** Generic Interface `ApiResponse<T>` และ Type-Safe Services ไม่มี `any`
 7. ✅ **JWT Authentication:** ระบบเข้าสู่ระบบ (`LoginPage`), `Navbar` แสดงสถานะผู้ใช้ และเก็บ JWT Token ใน `localStorage`
+8. ✅ **Client-Side Routing:** จัดการหลายหน้าด้วย React Router v7 (`/`, `/cart`, `/login`) พร้อม SPA Fallback (`not_found_handling = "single-page-application"`)
 
 ---
 
@@ -47,8 +48,10 @@ campus-ecommerce/
     │   ├── ProductCard.css   # สไตล์และ CSS Variables
     │   └── QuantityCounter.tsx # ตัวนับจำนวนสินค้า (+ / -)
     ├── pages/
-    │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token
-    ├── App.tsx               # คอมโพเนนต์หลักจัดการ Session และ Catalog
+    │   ├── HomePage.tsx      # หน้าหลัก (/) แสดงสินค้าและตัวกรองหมวดหมู่
+    │   ├── CartPage.tsx      # หน้าตะกร้าสินค้า (/cart)
+    │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token (/login)
+    ├── App.tsx               # ตัวตั้งค่า React Router และจัดการ Session/Cart
     ├── index.css             # Design Tokens ส่วนกลาง
     └── main.tsx              # จุดเมานต์ React 19
 ```

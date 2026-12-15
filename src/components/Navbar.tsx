@@ -1,11 +1,11 @@
 import type { FC } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 interface NavbarProps {
   userEmail: string | null;
   cartCount?: number;
   totalSpent?: number;
   onResetCart?: () => void;
-  onOpenLogin: () => void;
   onLogout: () => void;
 }
 
@@ -14,9 +14,10 @@ export const Navbar: FC<NavbarProps> = ({
   cartCount = 0,
   totalSpent = 0,
   onResetCart,
-  onOpenLogin,
   onLogout
 }) => {
+  const { pathname } = useLocation();
+
   return (
     <header
       style={{
@@ -33,7 +34,15 @@ export const Navbar: FC<NavbarProps> = ({
         zIndex: 10
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <Link
+        to="/"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          textDecoration: 'none'
+        }}
+      >
         <span style={{ fontSize: '1.6rem' }}>🏬</span>
         <div>
           <h1 style={{ margin: 0, fontSize: '1.2rem', color: '#312e81' }}>Campus Shop 2026</h1>
@@ -41,7 +50,34 @@ export const Navbar: FC<NavbarProps> = ({
             24-40901-2103 • นางสาวศุภาวรรณ บุดดีคำ (69409010904)
           </span>
         </div>
-      </div>
+      </Link>
+
+      <nav style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <Link
+          to="/"
+          style={{
+            textDecoration: 'none',
+            color: pathname === '/' ? '#1e3a8a' : '#475569',
+            fontWeight: pathname === '/' ? 700 : 600,
+            borderBottom: pathname === '/' ? '2px solid #1e3a8a' : '2px solid transparent',
+            paddingBottom: '2px'
+          }}
+        >
+          หน้าหลัก
+        </Link>
+        <Link
+          to="/cart"
+          style={{
+            textDecoration: 'none',
+            color: pathname === '/cart' ? '#1e3a8a' : '#2563eb',
+            fontWeight: pathname === '/cart' ? 700 : 600,
+            borderBottom: pathname === '/cart' ? '2px solid #1e3a8a' : '2px solid transparent',
+            paddingBottom: '2px'
+          }}
+        >
+          🛒 ตะกร้าสินค้า
+        </Link>
+      </nav>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
         <div
@@ -57,10 +93,13 @@ export const Navbar: FC<NavbarProps> = ({
             color: '#1e1b4b'
           }}
         >
-          <span>
+          <Link
+            to="/cart"
+            style={{ textDecoration: 'none', color: '#1e1b4b' }}
+          >
             🛒 <strong>{cartCount}</strong> ชิ้น |{' '}
             <strong>฿{totalSpent.toLocaleString('th-TH')}</strong>
-          </span>
+          </Link>
           {cartCount > 0 && onResetCart && (
             <button
               type="button"
@@ -104,22 +143,20 @@ export const Navbar: FC<NavbarProps> = ({
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={onOpenLogin}
+          <Link
+            to="/login"
             style={{
+              textDecoration: 'none',
               background: '#4338ca',
               color: '#ffffff',
-              border: 'none',
               padding: '8px 16px',
               borderRadius: '8px',
               fontSize: '0.85rem',
-              fontWeight: 600,
-              cursor: 'pointer'
+              fontWeight: 600
             }}
           >
             🔐 เข้าสู่ระบบ
-          </button>
+          </Link>
         )}
       </div>
     </header>
