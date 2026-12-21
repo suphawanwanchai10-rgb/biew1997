@@ -19,7 +19,7 @@
 
 ---
 
-### 🌟 ฟีเจอร์เด่นของโครงงาน (สัปดาห์ที่ 1 - 15)
+### 🌟 ฟีเจอร์เด่นของโครงงาน (สัปดาห์ที่ 1 - 16)
 1. ⚡ **Modern Web Stack & Optimization:** React 19 + TypeScript (`strict: true`) + Vite 8 Production Bundle ที่บีบอัดขนาดเล็กพร้อมใช้งานจริง
 2. ☁️ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`) พร้อม SPA Fallback และ Custom Domain Ready
 3. 📦 **Real-World Multi-Tenant API:** เชื่อมต่อ REST API ดึงข้อมูลสินค้าและหมวดหมู่จริงจาก `https://api.kruoh.dev`
@@ -29,6 +29,7 @@
 7. 📝 **Controlled Forms & Validation:** ฟอร์มสินค้า (`ProductForm`) ตรวจสอบค่าว่าง ราคา และสต็อกแบบเรียลไทม์ก่อนส่งข้อมูล
 8. 🛠️ **Full CRUD Operations:** หน้าจัดการสต็อกสินค้า (`ProductManagePage` ที่ `/manage`) เพิ่ม (`POST`), แสดงตาราง (`GET`), แก้ไข (`PUT`) และลบ (`DELETE` พร้อมกล่องยืนยัน)
 9. ✨ **Premium UX/UI:** คอมโพเนนต์ `SkeletonCard` แบบ Shimmer Animation, Hover Lift Micro-Interactions, Toast Notification และ Responsive Grid บนทุกขนาดหน้าจอ
+10. 🧪 **Automated Unit Testing (Vitest):** ทดสอบอัตโนมัติฟังก์ชันคำนวณราคาสินค้า, VAT 7%, ส่วนลด และ Edge Cases (`cartCalculations.test.ts` ผ่าน 5/5 เคส)
 
 ---
 
@@ -69,6 +70,11 @@ campus-ecommerce/
     │   ├── CartPage.tsx      # หน้าตะกร้าสินค้า (/cart) เพิ่ม/ลด/ลบ/ชำระเงิน
     │   ├── ProductManagePage.tsx # หน้าจัดการสต็อกสินค้า (/manage) CRUD เต็มรูปแบบ
     │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token (/login)
+    ├── utils/
+    │   ├── cartCalculations.ts      # ฟังก์ชันคำนวณ Subtotal, VAT 7%, Grand Total
+    │   └── cartCalculations.test.ts # ชุดทดสอบ Vitest Unit Tests
+    ├── test/
+    │   └── setup.ts          # การตั้งค่า Testing Library & jest-dom
     ├── App.tsx               # ครอบด้วย CartProvider และตั้งค่า React Router
     ├── index.css             # Design Tokens, Shimmer Keyframes และ Responsive CSS
     └── main.tsx              # จุดเมานต์ React 19
@@ -84,8 +90,9 @@ npm install
 # รัน Development Server
 npm run dev
 
-# ตรวจสอบ Linting และ TypeScript (0 Warnings, 0 Errors)
+# ตรวจสอบ Linting, Unit Tests และ TypeScript (0 Warnings, 0 Errors)
 npm run lint
+npm test
 npm run check
 
 # คอมไพล์ Production Bundle ลงโฟลเดอร์ dist/
