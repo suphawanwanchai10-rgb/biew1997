@@ -41,6 +41,7 @@ export const HomePage: FC<HomePageProps> = ({
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -94,13 +95,17 @@ export const HomePage: FC<HomePageProps> = ({
     setToastMessage(`เพิ่ม "${product.name}" (${quantity} ชิ้น) ลงตะกร้าแล้ว!`);
   };
 
-  const filteredProducts =
-    selectedCategory === 'all'
-      ? products
-      : products.filter((p) => {
-          const catId = resolveCategoryId(p.categoryId) ?? resolveCategoryId(p.category);
-          return catId === selectedCategory;
-        });
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredProducts = products.filter((p) => {
+    const matchesCategory =
+      selectedCategory === 'all' ||
+      (resolveCategoryId(p.categoryId) ?? resolveCategoryId(p.category)) === selectedCategory;
+    const matchesSearch =
+      normalizedQuery === '' ||
+      p.name.toLowerCase().includes(normalizedQuery) ||
+      (p.description ?? '').toLowerCase().includes(normalizedQuery);
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <div className="page-container">
@@ -185,42 +190,67 @@ export const HomePage: FC<HomePageProps> = ({
       </section>
 
       {!loading && !error && (
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn-hover-lift"
-            onClick={() => setSelectedCategory('all')}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            marginBottom: '20px'
+          }}
+        >
+          <input
+            type="search"
+            aria-label="ค้นหาสินค้า"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="🔍 ค้นหาชื่อสินค้าหรือรายละเอียด..."
             style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
+              width: '100%',
+              maxWidth: '420px',
+              padding: '9px 14px',
+              borderRadius: '10px',
               border: '1px solid #cbd5e1',
-              background: selectedCategory === 'all' ? '#1e3a8a' : '#fff',
-              color: selectedCategory === 'all' ? '#fff' : '#334155',
-              fontWeight: 600,
-              cursor: 'pointer'
+              fontSize: '0.92rem',
+              background: '#ffffff'
             }}
-          >
-            ทั้งหมด ({products.length})
-          </button>
-          {categories.map((c) => (
+          />
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn-hover-lift"
-              key={c._id}
-              onClick={() => setSelectedCategory(c._id)}
+              onClick={() => setSelectedCategory('all')}
               style={{
                 padding: '6px 14px',
                 borderRadius: '20px',
                 border: '1px solid #cbd5e1',
-                background: selectedCategory === c._id ? '#1e3a8a' : '#fff',
-                color: selectedCategory === c._id ? '#fff' : '#334155',
+                background: selectedCategory === 'all' ? '#1e3a8a' : '#fff',
+                color: selectedCategory === 'all' ? '#fff' : '#334155',
                 fontWeight: 600,
                 cursor: 'pointer'
               }}
             >
-              {c.name}
+              ทั้งหมด ({products.length})
             </button>
-          ))}
+            {categories.map((c) => (
+              <button
+                type="button"
+                className="btn-hover-lift"
+                key={c._id}
+                onClick={() => setSelectedCategory(c._id)}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  border: '1px solid #cbd5e1',
+                  background: selectedCategory === c._id ? '#1e3a8a' : '#fff',
+                  color: selectedCategory === c._id ? '#fff' : '#334155',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -265,11 +295,45 @@ export const HomePage: FC<HomePageProps> = ({
       )}
 
       {!loading && !error && (
-        <div className="product-grid">
-          {filteredProducts.map((p) => (
-            <ProductCard key={p._id} product={p} onAddToCart={handleAddProduct} />
-          ))}
-        </div>
+        filteredProducts.length === 0 ? (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              borderRadius: '12px',
+              padding: '32px 24px',
+              textAlign: 'center',
+              color: '#64748b'
+            }}
+          >
+            <p style={{ margin: '0 0 12px' }}>ไม่พบสินค้าที่ตรงกับเงื่อนไขการค้นหา</p>
+            <button
+              type="button"
+              className="btn-hover-lift"
+              onClick={() => {
+                setSelectedCategory('all');
+                setSearchQuery('');
+              }}
+              style={{
+                padding: '8px 16px',
+                background: '#1e3a8a',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              แสดงสินค้าทั้งหมด
+            </button>
+          </div>
+        ) : (
+          <div className="product-grid">
+            {filteredProducts.map((p) => (
+              <ProductCard key={p._id} product={p} onAddToCart={handleAddProduct} />
+            ))}
+          </div>
+        )
       )}
 
       {toastMessage && (
