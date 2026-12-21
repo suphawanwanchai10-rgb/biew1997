@@ -1,5 +1,6 @@
 import { useState, type FC, type FormEvent } from 'react';
 import type { Category, Product } from '../types/product';
+import { sanitizeInput } from '../utils/sanitize';
 
 interface ProductFormProps {
   categories: Category[];
@@ -121,10 +122,10 @@ export const ProductForm: FC<ProductFormProps> = ({
     setIsSubmitting(true);
     try {
       await onSubmit({
-        name: name.trim(),
+        name: sanitizeInput(name.trim()),
         price: Number(price),
         category: activeCategory,
-        description: description.trim(),
+        description: sanitizeInput(description.trim()),
         image:
           image.trim() ||
           'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500',

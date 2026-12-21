@@ -19,17 +19,17 @@
 
 ---
 
-### 🌟 ฟีเจอร์เด่นของโครงงาน (สัปดาห์ที่ 1 - 16)
-1. ⚡ **Modern Web Stack & Optimization:** React 19 + TypeScript (`strict: true`) + Vite 8 Production Bundle ที่บีบอัดขนาดเล็กพร้อมใช้งานจริง
+### 🌟 ฟีเจอร์เด่นของโครงงาน (สัปดาห์ที่ 1 - 17)
+1. ⚡ **Modern Web Stack & Optimization:** React 19 + TypeScript (`strict: true`) + Vite 8 Production Bundle พร้อม Route-Based Code Splitting (`React.lazy` & `Suspense`)
 2. ☁️ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`) พร้อม SPA Fallback และ Custom Domain Ready
 3. 📦 **Real-World Multi-Tenant API:** เชื่อมต่อ REST API ดึงข้อมูลสินค้าและหมวดหมู่จริงจาก `https://api.kruoh.dev`
 4. 🧭 **Client-Side Routing:** สลับหน้าเพจด้วย React Router v7 (`/`, `/cart`, `/manage`, `/login`) รีเฟรชหน้าย่อยไม่เกิด 404
 5. 🛒 **Global Cart Management:** ตะกร้าสินค้าข้ามหน้าเพจผ่าน Context API (`useCart`), Badge สีแดงบน Navbar และบันทึกลง `localStorage`
-6. 🔐 **JWT Authentication:** ระบบเข้าสู่ระบบ (`LoginPage`), แสดงสถานะผู้ใช้บน `Navbar` และเก็บ JWT Token ใน `localStorage`
+6. 🔐 **JWT Authentication & Security Hardening:** ระบบเข้าสู่ระบบ (`LoginPage`), ป้องกัน XSS ด้วย `sanitizeInput()` ในฟอร์ม, และแยก `.env` ออกจาก Git
 7. 📝 **Controlled Forms & Validation:** ฟอร์มสินค้า (`ProductForm`) ตรวจสอบค่าว่าง ราคา และสต็อกแบบเรียลไทม์ก่อนส่งข้อมูล
 8. 🛠️ **Full CRUD Operations:** หน้าจัดการสต็อกสินค้า (`ProductManagePage` ที่ `/manage`) เพิ่ม (`POST`), แสดงตาราง (`GET`), แก้ไข (`PUT`) และลบ (`DELETE` พร้อมกล่องยืนยัน)
-9. ✨ **Premium UX/UI:** คอมโพเนนต์ `SkeletonCard` แบบ Shimmer Animation, Hover Lift Micro-Interactions, Toast Notification และ Responsive Grid บนทุกขนาดหน้าจอ
-10. 🧪 **Automated Unit Testing (Vitest):** ทดสอบอัตโนมัติฟังก์ชันคำนวณราคาสินค้า, VAT 7%, ส่วนลด และ Edge Cases (`cartCalculations.test.ts` ผ่าน 5/5 เคส)
+9. ✨ **Premium UX/UI & Performance:** คอมโพเนนต์ `SkeletonCard` แบบ Shimmer Animation, Lazy Image Loading (`loading="lazy"`, `decoding="async"`), Toast Notification และ Google Lighthouse Performance 90+
+10. 🧪 **Automated Unit Testing (Vitest):** ทดสอบอัตโนมัติฟังก์ชันคำนวณราคาสินค้า, VAT 7%, ส่วนลด, Edge Cases และ XSS Sanitization
 
 ---
 
@@ -72,7 +72,9 @@ campus-ecommerce/
     │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token (/login)
     ├── utils/
     │   ├── cartCalculations.ts      # ฟังก์ชันคำนวณ Subtotal, VAT 7%, Grand Total
-    │   └── cartCalculations.test.ts # ชุดทดสอบ Vitest Unit Tests
+    │   ├── cartCalculations.test.ts # ชุดทดสอบ Vitest Unit Tests
+    │   ├── sanitize.ts              # ฟังก์ชันป้องกัน XSS (OWASP Input Sanitization)
+    │   └── sanitize.test.ts         # ชุดทดสอบ XSS Sanitization
     ├── test/
     │   └── setup.ts          # การตั้งค่า Testing Library & jest-dom
     ├── App.tsx               # ครอบด้วย CartProvider และตั้งค่า React Router

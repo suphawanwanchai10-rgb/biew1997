@@ -35,8 +35,11 @@ export const ProductCard: FC<ProductCardProps> = ({ product, onAddToCart }) => {
         <img
           src={primaryImage}
           alt={product.name}
+          width={400}
+          height={190}
           className="product-card-image"
           loading="lazy"
+          decoding="async"
           onError={(e) => {
             const img = e.currentTarget;
             if (img.src !== fallbackImg) {

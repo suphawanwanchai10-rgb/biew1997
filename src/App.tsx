@@ -1,16 +1,36 @@
-import { useState, type FC } from 'react';
+import { Suspense, lazy, useState, type FC } from 'react';
 import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { Navbar } from './components/Navbar';
-import { HomePage } from './pages/HomePage';
-import { CartPage } from './pages/CartPage';
-import { LoginPage } from './pages/LoginPage';
-import { ProductManagePage } from './pages/ProductManagePage';
+import { SkeletonCard } from './components/SkeletonCard';
+
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then((module) => ({ default: module.HomePage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/CartPage').then((module) => ({ default: module.CartPage }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((module) => ({ default: module.LoginPage }))
+);
+const ProductManagePage = lazy(() =>
+  import('./pages/ProductManagePage').then((module) => ({ default: module.ProductManagePage }))
+);
+
+const RouteFallback: FC = () => (
+  <div className="page-container" aria-busy="true" aria-label="กำลังโหลดเนื้อหา">
+    <div className="product-grid">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <SkeletonCard key={i} />
+      ))}
+    </div>
+  </div>
+);
 
 const NotFoundPage: FC = () => (
   <div style={{ maxWidth: '640px', margin: '60px auto', padding: '24px', textAlign: 'center' }}>
     <h2 style={{ color: '#1e3a8a', marginBottom: '8px' }}>404 — ไม่พบหน้าที่ต้องการ</h2>
-    <p style={{ color: '#64748b', marginBottom: '20px' }}>
+    <p style={{ color: '#475569', marginBottom: '20px' }}>
       เส้นทางที่คุณเปิดไม่มีอยู่ในระบบ กรุณากลับไปยังหน้าหลัก
     </p>
     <Link
@@ -57,30 +77,32 @@ function AppContent() {
       <Navbar userEmail={userEmail} onLogout={handleLogout} />
 
       <main style={{ paddingBottom: '40px' }}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                userEmail={userEmail}
-                authNotice={authNotice}
-                onDismissNotice={() => setAuthNotice(null)}
-              />
-            }
-          />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/manage" element={<ProductManagePage />} />
-          <Route
-            path="/login"
-            element={
-              <LoginPage
-                onLoginSuccess={handleLoginSuccess}
-                onCancel={() => navigate('/')}
-              />
-            }
-          />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  userEmail={userEmail}
+                  authNotice={authNotice}
+                  onDismissNotice={() => setAuthNotice(null)}
+                />
+              }
+            />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/manage" element={<ProductManagePage />} />
+            <Route
+              path="/login"
+              element={
+                <LoginPage
+                  onLoginSuccess={handleLoginSuccess}
+                  onCancel={() => navigate('/')}
+                />
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );
