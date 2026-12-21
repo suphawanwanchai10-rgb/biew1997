@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState, type FC } from 'react';
 import type { Category, Product } from '../types/product';
 import { productService } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { useCart } from '../context/CartContext';
 
 interface HomePageProps {
   userEmail: string | null;
   authNotice: string | null;
   onDismissNotice: () => void;
-  onAddToCart: (product: Product, quantity: number) => void;
 }
 
 async function fetchCatalog(): Promise<[Product[], Category[]]> {
@@ -34,14 +34,15 @@ function resolveCategoryId(category?: Category | string): string | null {
 export const HomePage: FC<HomePageProps> = ({
   userEmail,
   authNotice,
-  onDismissNotice,
-  onAddToCart
+  onDismissNotice
 }) => {
+  const { addToCart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -79,6 +80,11 @@ export const HomePage: FC<HomePageProps> = ({
     };
   }, []);
 
+  const handleAddProduct = (product: Product, quantity: number) => {
+    addToCart(product, quantity);
+    setCartNotice(`เพิ่ม "${product.name}" (${quantity} ชิ้น) ลงในตะกร้าแล้ว`);
+  };
+
   const filteredProducts =
     selectedCategory === 'all'
       ? products
@@ -111,6 +117,37 @@ export const HomePage: FC<HomePageProps> = ({
               background: 'transparent',
               border: 'none',
               color: '#065f46',
+              cursor: 'pointer',
+              fontWeight: 700
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {cartNotice && (
+        <div
+          style={{
+            background: '#eff6ff',
+            border: '1px solid #bfdbfe',
+            color: '#1e3a8a',
+            padding: '10px 16px',
+            borderRadius: '10px',
+            marginBottom: '16px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}
+        >
+          <span>🛒 {cartNotice}</span>
+          <button
+            type="button"
+            onClick={() => setCartNotice(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#1e3a8a',
               cursor: 'pointer',
               fontWeight: 700
             }}
@@ -256,7 +293,7 @@ export const HomePage: FC<HomePageProps> = ({
           }}
         >
           {filteredProducts.map((p) => (
-            <ProductCard key={p._id} product={p} onAddToCart={onAddToCart} />
+            <ProductCard key={p._id} product={p} onAddToCart={handleAddProduct} />
           ))}
         </div>
       )}

@@ -1,22 +1,15 @@
 import type { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 interface NavbarProps {
   userEmail: string | null;
-  cartCount?: number;
-  totalSpent?: number;
-  onResetCart?: () => void;
   onLogout: () => void;
 }
 
-export const Navbar: FC<NavbarProps> = ({
-  userEmail,
-  cartCount = 0,
-  totalSpent = 0,
-  onResetCart,
-  onLogout
-}) => {
+export const Navbar: FC<NavbarProps> = ({ userEmail, onLogout }) => {
   const { pathname } = useLocation();
+  const { totalItems, totalPrice, clearCart } = useCart();
 
   return (
     <header
@@ -72,10 +65,28 @@ export const Navbar: FC<NavbarProps> = ({
             color: pathname === '/cart' ? '#1e3a8a' : '#2563eb',
             fontWeight: pathname === '/cart' ? 700 : 600,
             borderBottom: pathname === '/cart' ? '2px solid #1e3a8a' : '2px solid transparent',
-            paddingBottom: '2px'
+            paddingBottom: '2px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px'
           }}
         >
-          🛒 ตะกร้าสินค้า
+          <span>🛒 ตะกร้า</span>
+          {totalItems > 0 && (
+            <span
+              style={{
+                background: '#ef4444',
+                color: '#ffffff',
+                borderRadius: '9999px',
+                padding: '2px 8px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                lineHeight: 1.2
+              }}
+            >
+              {totalItems}
+            </span>
+          )}
         </Link>
       </nav>
 
@@ -93,17 +104,14 @@ export const Navbar: FC<NavbarProps> = ({
             color: '#1e1b4b'
           }}
         >
-          <Link
-            to="/cart"
-            style={{ textDecoration: 'none', color: '#1e1b4b' }}
-          >
-            🛒 <strong>{cartCount}</strong> ชิ้น |{' '}
-            <strong>฿{totalSpent.toLocaleString('th-TH')}</strong>
+          <Link to="/cart" style={{ textDecoration: 'none', color: '#1e1b4b' }}>
+            🛒 <strong>{totalItems}</strong> ชิ้น |{' '}
+            <strong>฿{totalPrice.toLocaleString('th-TH')}</strong>
           </Link>
-          {cartCount > 0 && onResetCart && (
+          {totalItems > 0 && (
             <button
               type="button"
-              onClick={onResetCart}
+              onClick={clearCart}
               style={{
                 background: '#ffffff',
                 border: '1px solid #c7d2fe',
