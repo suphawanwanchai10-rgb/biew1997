@@ -12,6 +12,10 @@ async function fetchWithAuth<T>(endpoint: string, options: RequestInit = {}): Pr
   const headers = new Headers(options.headers || {});
 
   headers.set('Accept', 'application/json');
+  if (options.body && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+
   const activeToken =
     typeof window !== 'undefined'
       ? localStorage.getItem('user_token') || API_TOKEN
@@ -26,7 +30,16 @@ async function fetchWithAuth<T>(endpoint: string, options: RequestInit = {}): Pr
     throw new Error(errorBody?.message || `HTTP ${res.status}: ${res.statusText}`);
   }
 
-  const json: ApiResponse<T> = await res.json();
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await res.text();
+  if (!text) {
+    return undefined as T;
+  }
+
+  const json = JSON.parse(text) as ApiResponse<T>;
   return json.data;
 }
 
@@ -54,5 +67,28 @@ export const productService = {
   async getCategories(): Promise<Category[]> {
     const data = await fetchWithAuth<Category[]>('/api/categories');
     return Array.isArray(data) ? data : [];
+  },
+
+  // POST /api/products
+  async createProduct(productData: Partial<Product>): Promise<Product> {
+    return fetchWithAuth<Product>('/api/products', {
+      method: 'POST',
+      body: JSON.stringify(productData)
+    });
+  },
+
+  // PUT /api/products/:id
+  async updateProduct(id: string, productData: Partial<Product>): Promise<Product> {
+    return fetchWithAuth<Product>(`/api/products/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(productData)
+    });
+  },
+
+  // DELETE /api/products/:id
+  async deleteProduct(id: string): Promise<void> {
+    await fetchWithAuth<unknown>(`/api/products/${id}`, {
+      method: 'DELETE'
+    });
   }
 };

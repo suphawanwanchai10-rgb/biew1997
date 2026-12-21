@@ -34,7 +34,9 @@ export const ProductForm: FC<ProductFormProps> = ({
   const [price, setPrice] = useState(initialData ? String(initialData.price) : '');
   const [category, setCategory] = useState(() => resolveInitialCategory(initialData, categories));
   const [description, setDescription] = useState(initialData?.description || '');
-  const [image, setImage] = useState(initialData?.image || '');
+  const [image, setImage] = useState(
+    (Array.isArray(initialData?.images) && initialData.images[0]) || initialData?.image || ''
+  );
   const [stock, setStock] = useState(
     initialData?.stock !== undefined ? String(initialData.stock) : '10'
   );
