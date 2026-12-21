@@ -244,6 +244,7 @@ export const CartPage: FC = () => {
           </Link>
           <button
             type="button"
+            className="btn-hover-lift"
             onClick={handleCheckout}
             style={{
               padding: '12px 24px',

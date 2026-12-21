@@ -165,6 +165,7 @@ export const Navbar: FC<NavbarProps> = ({ userEmail, onLogout }) => {
         ) : (
           <Link
             to="/login"
+            className="btn-hover-lift"
             style={{
               textDecoration: 'none',
               background: '#4338ca',

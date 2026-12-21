@@ -11,7 +11,7 @@
 
 ---
 
-### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 13)
+### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 14)
 1. ✅ **Modern Web Setup:** Vite 8 + React 19 + TypeScript (`strict: true`)
 2. ✅ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`)
 3. ✅ **Multi-Tenant API Integration:** เชื่อมต่อ REST API ดึงสินค้าจริง 21 รายการและหมวดหมู่ 5 รายการจาก `https://api.kruoh.dev`
@@ -23,6 +23,7 @@
 9. ✅ **Global State & Cart Persistence:** จัดการตะกร้าสินค้าข้ามหน้าด้วย React Context API (`CartContext` / `useCart`), Badge แจ้งจำนวนบน Navbar และบันทึกลง `localStorage` (`campus_cart`)
 10. ✅ **Controlled Forms & Validation:** ฟอร์มเพิ่ม/แก้ไขสินค้า (`ProductForm`) พร้อมดักจับความถูกต้องแบบเรียลไทม์
 11. ✅ **Full CRUD Operations:** เพิ่ม (`POST`), แสดงตาราง (`GET`), แก้ไข (`PUT`) และลบ (`DELETE` พร้อมกล่องยืนยัน) เชื่อมต่อ `api.kruoh.dev` ในหน้า `ProductManagePage` (`/manage`)
+12. ✅ **UI Polish & Skeleton Loading:** คอมโพเนนต์ `SkeletonCard` พร้อม Shimmer Animation, Hover Lift Micro-Interactions, Toast Notification และ Responsive Grid บนมือถือ
 
 ---
 
@@ -50,7 +51,8 @@ campus-ecommerce/
     │   ├── ProductCard.tsx   # การ์ดแสดงสินค้าพร้อม Image Fallback
     │   ├── ProductCard.css   # สไตล์และ CSS Variables
     │   ├── ProductForm.tsx   # ฟอร์มเพิ่ม/แก้ไขสินค้าพร้อม Validation
-    │   └── QuantityCounter.tsx # ตัวนับจำนวนสินค้า (+ / -)
+    │   ├── QuantityCounter.tsx # ตัวนับจำนวนสินค้า (+ / -)
+    │   └── SkeletonCard.tsx  # โครงร่างจำลอง Shimmer ระหว่างโหลดข้อมูล
     ├── context/
     │   └── CartContext.tsx   # Global State ตะกร้าสินค้า + localStorage
     ├── pages/

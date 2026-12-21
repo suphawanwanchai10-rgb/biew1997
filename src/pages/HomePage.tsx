@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FC } from 'react';
 import type { Category, Product } from '../types/product';
 import { productService } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { SkeletonCard } from '../components/SkeletonCard';
 import { useCart } from '../context/CartContext';
 
 interface HomePageProps {
@@ -42,7 +43,7 @@ export const HomePage: FC<HomePageProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -80,9 +81,17 @@ export const HomePage: FC<HomePageProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
   const handleAddProduct = (product: Product, quantity: number) => {
     addToCart(product, quantity);
-    setCartNotice(`เพิ่ม "${product.name}" (${quantity} ชิ้น) ลงในตะกร้าแล้ว`);
+    setToastMessage(`เพิ่ม "${product.name}" (${quantity} ชิ้น) ลงตะกร้าแล้ว!`);
   };
 
   const filteredProducts =
@@ -94,7 +103,7 @@ export const HomePage: FC<HomePageProps> = ({
         });
 
   return (
-    <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '24px' }}>
+    <div className="page-container">
       {authNotice && (
         <div
           style={{
@@ -117,37 +126,6 @@ export const HomePage: FC<HomePageProps> = ({
               background: 'transparent',
               border: 'none',
               color: '#065f46',
-              cursor: 'pointer',
-              fontWeight: 700
-            }}
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {cartNotice && (
-        <div
-          style={{
-            background: '#eff6ff',
-            border: '1px solid #bfdbfe',
-            color: '#1e3a8a',
-            padding: '10px 16px',
-            borderRadius: '10px',
-            marginBottom: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <span>🛒 {cartNotice}</span>
-          <button
-            type="button"
-            onClick={() => setCartNotice(null)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: '#1e3a8a',
               cursor: 'pointer',
               fontWeight: 700
             }}
@@ -210,6 +188,7 @@ export const HomePage: FC<HomePageProps> = ({
         <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
           <button
             type="button"
+            className="btn-hover-lift"
             onClick={() => setSelectedCategory('all')}
             style={{
               padding: '6px 14px',
@@ -226,6 +205,7 @@ export const HomePage: FC<HomePageProps> = ({
           {categories.map((c) => (
             <button
               type="button"
+              className="btn-hover-lift"
               key={c._id}
               onClick={() => setSelectedCategory(c._id)}
               style={{
@@ -245,11 +225,10 @@ export const HomePage: FC<HomePageProps> = ({
       )}
 
       {loading && (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>⏳</div>
-          <p style={{ fontSize: '1.1rem', fontWeight: 600 }}>
-            กำลังเชื่อมต่อ api.kruoh.dev และดึงข้อมูลสินค้า...
-          </p>
+        <div className="product-grid" aria-label="กำลังโหลดสินค้า">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       )}
 
@@ -267,6 +246,7 @@ export const HomePage: FC<HomePageProps> = ({
           <strong>เกิดข้อผิดพลาด:</strong> {error}
           <button
             type="button"
+            className="btn-hover-lift"
             onClick={loadData}
             style={{
               marginLeft: '16px',
@@ -285,16 +265,30 @@ export const HomePage: FC<HomePageProps> = ({
       )}
 
       {!loading && !error && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '20px'
-          }}
-        >
+        <div className="product-grid">
           {filteredProducts.map((p) => (
             <ProductCard key={p._id} product={p} onAddToCart={handleAddProduct} />
           ))}
+        </div>
+      )}
+
+      {toastMessage && (
+        <div className="toast-notification" role="status" aria-live="polite">
+          <span>🛒 {toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#ffffff',
+              cursor: 'pointer',
+              fontWeight: 700,
+              fontSize: '0.95rem'
+            }}
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>

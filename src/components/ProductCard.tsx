@@ -77,7 +77,7 @@ export const ProductCard: FC<ProductCardProps> = ({ product, onAddToCart }) => {
           </span>
           <button
             type="button"
-            className="product-card-btn"
+            className="product-card-btn btn-hover-lift"
             onClick={() => onAddToCart && onAddToCart(product, quantity)}
           >
             🛒 ใส่ตะกร้า ({quantity})

@@ -125,6 +125,7 @@ export const ProductManagePage: FC = () => {
         {!isCreating && !editingProduct && (
           <button
             type="button"
+            className="btn-hover-lift"
             onClick={() => {
               setFeedback(null);
               setIsCreating(true);
