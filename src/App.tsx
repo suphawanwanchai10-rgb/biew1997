@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
 import { LoginPage } from './pages/LoginPage';
+import { ManagePage } from './pages/ManagePage';
 
 const NotFoundPage: FC = () => (
   <div style={{ maxWidth: '640px', margin: '60px auto', padding: '24px', textAlign: 'center' }}>
@@ -68,6 +69,7 @@ function AppContent() {
             }
           />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/manage" element={<ManagePage />} />
           <Route
             path="/login"
             element={

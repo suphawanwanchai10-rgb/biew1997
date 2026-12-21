@@ -11,7 +11,7 @@
 
 ---
 
-### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 11)
+### 🚀 ฟีเจอร์ที่พัฒนาสำเร็จ (สัปดาห์ที่ 1 - 12)
 1. ✅ **Modern Web Setup:** Vite 8 + React 19 + TypeScript (`strict: true`)
 2. ✅ **Cloudflare Edge Deployment:** โฮสต์บนเครือข่ายความเร็วสูงผ่าน Cloudflare Workers & Assets (`wrangler.toml`)
 3. ✅ **Multi-Tenant API Integration:** เชื่อมต่อ REST API ดึงสินค้าจริง 21 รายการและหมวดหมู่ 5 รายการจาก `https://api.kruoh.dev`
@@ -19,8 +19,9 @@
 5. ✅ **Interactive State:** ปุ่มนับจำนวนสินค้า `QuantityCounter` และคำนวณยอดตะกร้าสินค้าแบบเรียลไทม์
 6. ✅ **Strong Types & Generics:** Generic Interface `ApiResponse<T>` และ Type-Safe Services ไม่มี `any`
 7. ✅ **JWT Authentication:** ระบบเข้าสู่ระบบ (`LoginPage`), `Navbar` แสดงสถานะผู้ใช้ และเก็บ JWT Token ใน `localStorage`
-8. ✅ **Client-Side Routing:** จัดการหลายหน้าด้วย React Router v7 (`/`, `/cart`, `/login`) พร้อม SPA Fallback (`not_found_handling = "single-page-application"`)
+8. ✅ **Client-Side Routing:** จัดการหลายหน้าด้วย React Router v7 (`/`, `/cart`, `/manage`, `/login`) พร้อม SPA Fallback (`not_found_handling = "single-page-application"`)
 9. ✅ **Global State & Cart Persistence:** จัดการตะกร้าสินค้าข้ามหน้าด้วย React Context API (`CartContext` / `useCart`), Badge แจ้งจำนวนบน Navbar และบันทึกลง `localStorage` (`campus_cart`)
+10. ✅ **Controlled Forms & Validation:** ฟอร์มเพิ่ม/แก้ไขสินค้า (`ProductForm`) พร้อมดักจับความถูกต้องแบบเรียลไทม์บนหน้า `/manage` (`ManagePage`)
 
 ---
 
@@ -47,12 +48,14 @@ campus-ecommerce/
     │   ├── Navbar.tsx        # แถบนำทางและสถานะการเข้าสู่ระบบ
     │   ├── ProductCard.tsx   # การ์ดแสดงสินค้าพร้อม Image Fallback
     │   ├── ProductCard.css   # สไตล์และ CSS Variables
+    │   ├── ProductForm.tsx   # ฟอร์มเพิ่ม/แก้ไขสินค้าพร้อม Validation
     │   └── QuantityCounter.tsx # ตัวนับจำนวนสินค้า (+ / -)
     ├── context/
     │   └── CartContext.tsx   # Global State ตะกร้าสินค้า + localStorage
     ├── pages/
     │   ├── HomePage.tsx      # หน้าหลัก (/) แสดงสินค้าและตัวกรองหมวดหมู่
     │   ├── CartPage.tsx      # หน้าตะกร้าสินค้า (/cart) เพิ่ม/ลด/ลบ/ชำระเงิน
+    │   ├── ManagePage.tsx    # หน้าจัดการสินค้า (/manage) ทดสอบฟอร์มสินค้า
     │   └── LoginPage.tsx     # ฟอร์มล็อกอินรับ JWT Token (/login)
     ├── App.tsx               # ครอบด้วย CartProvider และตั้งค่า React Router
     ├── index.css             # Design Tokens ส่วนกลาง

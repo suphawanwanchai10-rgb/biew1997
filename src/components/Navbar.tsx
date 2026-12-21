@@ -88,6 +88,18 @@ export const Navbar: FC<NavbarProps> = ({ userEmail, onLogout }) => {
             </span>
           )}
         </Link>
+        <Link
+          to="/manage"
+          style={{
+            textDecoration: 'none',
+            color: pathname === '/manage' ? '#1e3a8a' : '#475569',
+            fontWeight: pathname === '/manage' ? 700 : 600,
+            borderBottom: pathname === '/manage' ? '2px solid #1e3a8a' : '2px solid transparent',
+            paddingBottom: '2px'
+          }}
+        >
+          ⚙️ จัดการสินค้า
+        </Link>
       </nav>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
